@@ -68,6 +68,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.new_relic_monitors : (
+        (v.ingestion_key_key_vault_id == null) == (v.ingestion_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both ingestion_key_key_vault_id and ingestion_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.new_relic_monitors : (
         can(regex("^[\\w\\-]{1,32}$", v.name))
       )
     ])
@@ -108,10 +116,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.new_relic_monitors : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.new_relic_monitors : (
         v.plan.billing_cycle == null || (contains(["MONTHLY", "WEEKLY", "YEARLY"], v.plan.billing_cycle))
       )
     ])
-    error_message = "must be one of: MONTHLY, WEEKLY, YEARLY"
+    error_message = "must be one of: \"MONTHLY\", \"WEEKLY\", \"YEARLY\""
   }
   validation {
     condition = alltrue([
@@ -119,7 +135,7 @@ EOT
         v.plan.plan_id == null || (contains(["newrelic-pay-as-you-go-free-live"], v.plan.plan_id))
       )
     ])
-    error_message = "must be one of: newrelic-pay-as-you-go-free-live"
+    error_message = "must be one of: \"newrelic-pay-as-you-go-free-live\""
   }
   validation {
     condition = alltrue([
@@ -127,7 +143,7 @@ EOT
         v.plan.usage_type == null || (contains(["COMMITTED", "PAYG"], v.plan.usage_type))
       )
     ])
-    error_message = "must be one of: COMMITTED, PAYG"
+    error_message = "must be one of: \"COMMITTED\", \"PAYG\""
   }
   validation {
     condition = alltrue([
@@ -167,7 +183,7 @@ EOT
         v.account_creation_source == null || (contains(["LIFTR", "NEWRELIC"], v.account_creation_source))
       )
     ])
-    error_message = "must be one of: LIFTR, NEWRELIC"
+    error_message = "must be one of: \"LIFTR\", \"NEWRELIC\""
   }
   validation {
     condition = alltrue([
@@ -183,7 +199,7 @@ EOT
         v.identity == null || (contains(["SystemAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: SystemAssigned"
+    error_message = "must be one of: \"SystemAssigned\""
   }
   validation {
     condition = alltrue([
@@ -207,7 +223,7 @@ EOT
         v.org_creation_source == null || (contains(["LIFTR", "NEWRELIC"], v.org_creation_source))
       )
     ])
-    error_message = "must be one of: LIFTR, NEWRELIC"
+    error_message = "must be one of: \"LIFTR\", \"NEWRELIC\""
   }
   validation {
     condition = alltrue([
@@ -217,6 +233,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
